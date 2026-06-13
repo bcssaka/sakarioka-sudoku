@@ -227,6 +227,13 @@ export function useGame(options?: { onWin?: () => void }) {
       const key = `${row}-${col}`;
 
       if (notesMode) {
+        let nextGrid = userGrid;
+        if (userGrid[row][col] !== null) {
+          nextGrid = cloneGrid(userGrid);
+          nextGrid[row][col] = null;
+          setUserGrid(nextGrid);
+        }
+
         setNotes((prev) => {
           const set = new Set(prev[key] ?? []);
           if (set.has(num)) set.delete(num);
@@ -235,7 +242,7 @@ export function useGame(options?: { onWin?: () => void }) {
           saveGame({
             puzzle,
             solution,
-            userGrid,
+            userGrid: nextGrid,
             notes: serializeNotes(next),
             difficulty,
             elapsed: elapsedRef.current,

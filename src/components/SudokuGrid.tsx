@@ -19,7 +19,8 @@ function getCellClasses(
   col: number,
   selected: [number, number] | null,
   userGrid: Grid,
-  conflictCells: Set<string>
+  conflictCells: Set<string>,
+  isGiven: boolean
 ): string {
   const classes: string[] = ['sudoku-cell'];
 
@@ -27,6 +28,16 @@ function getCellClasses(
   if (col === 2 || col === 5) classes.push('border-right-box');
   // Box borders (bottom)
   if (row === 2 || row === 5) classes.push('border-bottom-box');
+
+  // Alternating 3x3 subgrids
+  const blockRow = Math.floor(row / 3);
+  const blockCol = Math.floor(col / 3);
+  const isEvenBlock = (blockRow + blockCol) % 2 === 0;
+  classes.push(isEvenBlock ? 'block-even' : 'block-odd');
+
+  if (isGiven) {
+    classes.push('given-cell');
+  }
 
   const key = `${row}-${col}`;
 
@@ -69,7 +80,7 @@ const Cell: React.FC<{
   const noteSet = notes[key];
   const isConflict = conflictCells.has(key);
 
-  const cellClass = getCellClasses(row, col, selected, userGrid, conflictCells);
+  const cellClass = getCellClasses(row, col, selected, userGrid, conflictCells, given);
 
   let numberClass = 'cell-number';
   if (given) numberClass += ' given';
