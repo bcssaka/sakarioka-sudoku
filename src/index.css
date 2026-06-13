@@ -1,0 +1,465 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-card: #1e293b;
+    --bg-cell: #1e293b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --accent: #6366f1;
+    --accent-hover: #4f46e5;
+    --accent-light: rgba(99,102,241,0.15);
+    /* Selected cell: warm amber tint — clearly distinct from indigo user numbers */
+    --cell-selected-bg: rgba(251, 191, 36, 0.18);
+    --cell-selected-border: #fbbf24;
+    --highlight: rgba(99,102,241,0.1);
+    --highlight-match: rgba(99,102,241,0.25);
+    --conflict: #ef4444;
+    --conflict-bg: rgba(239,68,68,0.15);
+    --given: #e2e8f0;
+    /* User-input numbers: bright sky blue, readable on any highlight */
+    --user-input-color: #38bdf8;
+    --border-cell: #334155;
+    --border-box: #6366f1;
+    --success: #22c55e;
+    --warning: #f59e0b;
+  }
+
+  [data-theme="light"] {
+    --bg-primary: #f0f4ff;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --bg-cell: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #64748b;
+    --accent: #4f46e5;
+    --accent-hover: #3730a3;
+    --accent-light: rgba(79,70,229,0.12);
+    --cell-selected-bg: rgba(245, 158, 11, 0.15);
+    --cell-selected-border: #f59e0b;
+    --highlight: rgba(79,70,229,0.08);
+    --highlight-match: rgba(79,70,229,0.18);
+    --conflict: #dc2626;
+    --conflict-bg: rgba(220,38,38,0.1);
+    --given: #1e293b;
+    --user-input-color: #0284c7;
+    --border-cell: #cbd5e1;
+    --border-box: #4f46e5;
+    --success: #16a34a;
+    --warning: #d97706;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border-cell); border-radius: 3px; }
+
+/* Sudoku Grid */
+.sudoku-grid {
+  display: grid;
+  grid-template-rows: repeat(9, 1fr);
+  border: 3px solid var(--border-box);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(99,102,241,0.3), 0 20px 40px rgba(0,0,0,0.4);
+  background: var(--border-box);
+  gap: 0;
+}
+
+.sudoku-row {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 0;
+}
+
+.sudoku-cell {
+  background-color: var(--bg-cell);
+  border: 1px solid var(--border-cell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.12s ease;
+  aspect-ratio: 1;
+  user-select: none;
+}
+
+/* Thick box borders */
+.sudoku-cell.border-right-box { border-right: 2.5px solid var(--border-box); }
+.sudoku-cell.border-bottom-box { border-bottom: 2.5px solid var(--border-box); }
+
+/* Cell states */
+.sudoku-cell.selected {
+  background-color: var(--cell-selected-bg) !important;
+  box-shadow: inset 0 0 0 2.5px var(--cell-selected-border);
+  z-index: 2;
+}
+
+.sudoku-cell.highlighted {
+  background-color: var(--highlight);
+}
+
+.sudoku-cell.match-highlight {
+  background-color: var(--highlight-match);
+}
+
+.sudoku-cell.conflict {
+  background-color: var(--conflict-bg);
+}
+
+/* Cell number */
+.cell-number {
+  font-size: clamp(14px, 3.5vw, 24px);
+  font-weight: 700;
+  line-height: 1;
+  transition: color 0.12s ease;
+}
+
+.cell-number.given {
+  color: var(--given);
+}
+
+.cell-number.user-input {
+  color: var(--user-input-color);
+  font-weight: 700;
+}
+
+.cell-number.conflict-text {
+  color: var(--conflict);
+}
+
+/* Notes grid */
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 1px;
+  gap: 0;
+}
+
+.note-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(6px, 1.2vw, 9px);
+  color: var(--user-input-color);
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+/* Number pad */
+.numpad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.numpad-btn {
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-cell);
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-size: clamp(16px, 4vw, 24px);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 12px 8px;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2px;
+  position: relative;
+  overflow: hidden;
+}
+
+.numpad-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99,102,241,0.2);
+}
+
+.numpad-btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.numpad-btn.active-num {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+
+.numpad-btn.erase-btn {
+  font-size: clamp(10px, 2vw, 14px);
+  font-weight: 600;
+  color: var(--text-secondary);
+  gap: 3px;
+}
+
+/* Control buttons */
+.ctrl-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 12px;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border-cell);
+  border-radius: 12px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.ctrl-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+
+.ctrl-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  color: var(--accent);
+}
+
+.ctrl-btn.danger:hover {
+  border-color: var(--conflict);
+  background: var(--conflict-bg);
+  color: var(--conflict);
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-cell);
+  border-radius: 20px;
+  padding: 32px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+  animation: slideUp 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Header */
+.header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-cell);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+/* Timer */
+.timer-display {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.05em;
+  min-width: 70px;
+  text-align: center;
+}
+
+/* Difficulty badge */
+.diff-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.diff-easy { background: rgba(34,197,94,0.15); color: #22c55e; }
+.diff-medium { background: rgba(245,158,11,0.15); color: #f59e0b; }
+.diff-hard { background: rgba(239,68,68,0.15); color: #ef4444; }
+.diff-expert { background: rgba(168,85,247,0.15); color: #a855f7; }
+
+/* Pause overlay */
+.pause-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15,23,42,0.95);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  z-index: 10;
+  gap: 12px;
+  backdrop-filter: blur(4px);
+}
+
+/* Shimmer animation for win */
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    #a78bfa 30%,
+    #38bdf8 60%,
+    var(--accent) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 3s linear infinite;
+}
+
+/* Stats table */
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 10px 12px;
+  text-align: center;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border-cell);
+}
+
+.stats-table th {
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+}
+
+/* New game difficulty selector */
+.diff-btn {
+  flex: 1;
+  padding: 12px 8px;
+  border-radius: 10px;
+  border: 2px solid var(--border-cell);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+
+.diff-btn:hover, .diff-btn.selected {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+
+/* Responsive grid sizing */
+@media (max-width: 480px) {
+  .modal-card { padding: 20px 16px; }
+  .numpad { gap: 6px; }
+  .numpad-btn { padding: 10px 4px; }
+  .ctrl-btn { padding: 8px 10px; font-size: 10px; }
+}
+
+/* Toggle switch */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: var(--border-cell);
+  border-radius: 999px;
+  transition: 0.3s;
+}
+
+.toggle-slider:before {
+  position: absolute;
+  content: '';
+  height: 16px;
+  width: 16px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+input:checked + .toggle-slider { background-color: var(--accent); }
+input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+/* Pulse animation for selected */
+@keyframes pulse-border {
+  0%, 100% { box-shadow: inset 0 0 0 2.5px var(--cell-selected-border); }
+  50% { box-shadow: inset 0 0 0 2.5px var(--cell-selected-border), 0 0 14px rgba(251,191,36,0.3); }
+}
+
+.sudoku-cell.selected {
+  animation: pulse-border 2s ease-in-out infinite;
+}
